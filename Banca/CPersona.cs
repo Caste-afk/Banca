@@ -8,9 +8,17 @@ namespace Banca
     {
         public bool metallo;
 
-        public CPersona(bool metallo)
+        public CPersona()
         {
-            this.metallo = metallo;
+            Random rnd = new Random();
+            if (rnd.Next(0, 7) == 0)
+            {
+                metallo = true;
+            }
+            else
+            {
+                metallo = false;
+            }
         }
     }
 }

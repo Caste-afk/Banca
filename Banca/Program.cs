@@ -7,6 +7,7 @@
             SemaphoreSlim personeEntrano = new(1);
 
             List<CPersona> persone = new();
+            List<CPersona> personeInBanca = new();
 
 
             Console.WriteLine("Inserisci numero N di persone per un gruppo: ");
@@ -16,15 +17,27 @@
             SemaphoreSlim entraInCabina = new(n);
             CCabina cabina = new(entraInCabina, personeEntrano, ref persone);
 
-            CSezioneControllo sezioneControllo = new(personeEntrano, entraInCabina, ref persone);
+            CSezioneControllo sezioneControllo = new(personeEntrano, entraInCabina, ref persone, ref personeInBanca);
             int maxPersone = 10;
 
-            while(maxPersone > 0)
+            Task entraEControlla = Task.Run(async () =>
             {
-                await cabina.FaiEntrare(n);
-                await sezioneControllo.FaiControllo();
-                maxPersone -= n;
-            }
+                while (true)
+                {
+                    await cabina.FaiEntrare(n);
+                    await sezioneControllo.FaiControllo();
+                }
+            });
+
+            Task faiUscire = Task.Run(async () =>
+            {
+                while (true)
+                {
+                    await sezioneControllo.FaiUscireDallaBanca();
+                }
+            });
+
+            await Task.WhenAll(entraEControlla, faiUscire);
         }
     }
 }

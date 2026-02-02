@@ -30,7 +30,7 @@ namespace Banca
                     try
                     {
                         await Task.Delay(500);
-                        persone.Add(CreaPersona());
+                        persone.Add(new CPersona());
                         Console.WriteLine("Persona entrata!");
                     }
                     finally
@@ -47,18 +47,5 @@ namespace Banca
             Console.WriteLine("Tutte le persone sono entrate");
         }
 
-        private CPersona CreaPersona()
-        {
-            CPersona p;
-            if(rnd.Next(0, 5) == 0)
-            {
-                p = new(false);
-            }
-            else
-            {
-                p = new(true);
-            }
-            return p;
-        }
     }
 }

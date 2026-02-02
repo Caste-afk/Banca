@@ -9,10 +9,12 @@ namespace Banca
         readonly SemaphoreSlim personeEntrano;
         readonly SemaphoreSlim personeCheVoglionoEntrare;
         List<CPersona> persone;
+        List<CPersona> personeInBanca;
 
-        public CSezioneControllo(SemaphoreSlim personeEntrano, SemaphoreSlim personeCheVoglionoEntrare, ref List<CPersona> persone)
+        public CSezioneControllo(SemaphoreSlim personeEntrano, SemaphoreSlim personeCheVoglionoEntrare, ref List<CPersona> persone, ref List<CPersona> personeInBanca)
         {
             this.personeEntrano = personeEntrano;
+            this.personeInBanca = personeInBanca;
             this.personeCheVoglionoEntrare = personeCheVoglionoEntrare;
             this.persone = persone;
         }
@@ -38,37 +40,55 @@ namespace Banca
                     }
                 }
 
+
                 if (metalloTrovato)
                 {
                     Console.WriteLine("!!Metallo individuato!! TUTTI ESCONO");
+                    FaiUscireTutti();
                 }
                 else
                 {
 
                     Console.WriteLine("Nessuno ha del metallo, entrano tutti");
-                    await Task.Delay(1000);
-                    Console.WriteLine("Finito, escono tutti");
+                    while(persone.Count > 0)
+                    {
+                        personeInBanca.Add(persone[0]);
+                        persone.RemoveAt(0);
+                    }
                 }
             }
             finally
             {
                 personeEntrano.Release();
             }
-            await FaiUscireTutti();
         }
 
-        private async Task FaiUscireTutti()
+        private void FaiUscireTutti()
+        {
+            while (persone.Count > 0)
+            {
+                persone.RemoveAt(0);
+                personeCheVoglionoEntrare.Release();
+            }
+            
+            Console.WriteLine("\n----Tutte le persone escono!!!----\n");
+        }
+
+        public async Task FaiUscireDallaBanca()
         {
             await personeEntrano.WaitAsync();
             try
             {
-                while (persone.Count > 0)
+                if (personeInBanca.Count > 0)
                 {
-                    persone.RemoveAt(0);
-                    personeCheVoglionoEntrare.Release();
+                    await Task.Delay(2000);
+                    Console.WriteLine("Il gruppo esce dalla banca");
+                    while(personeInBanca.Count > 0)
+                    {
+                        personeCheVoglionoEntrare.Release();
+                        personeInBanca.RemoveAt(0);
+                    }
                 }
-
-                Console.WriteLine("\n----Tutte le persone escono!!!----\n");
             }
             finally
             {
